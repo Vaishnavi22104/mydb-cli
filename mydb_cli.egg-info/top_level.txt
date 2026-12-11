@@ -1,1 +1,4 @@
 history_manager
+main
+studio
+utils

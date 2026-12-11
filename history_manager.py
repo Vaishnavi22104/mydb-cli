@@ -11,9 +11,11 @@ class HistoryManager:
 
     def _ensure_history_file(self):
         """Ensure history file exists"""
-        os.makedirs(os.path.dirname(self.history_file), exist_ok=True)
+        parent_dir = os.path.dirname(self.history_file)
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
         if not os.path.exists(self.history_file):
-            with open(self.history_file, 'w') as f:
+            with open(self.history_file, 'w', encoding='utf-8') as f:
                 json.dump([], f)
 
     def add_entry(self, command, details, status='success', error=None):
@@ -32,12 +34,21 @@ class HistoryManager:
 
     def _read_history(self):
         """Read history from file"""
-        with open(self.history_file, 'r') as f:
-            return json.load(f)
+        if not os.path.exists(self.history_file):
+            return []
+        try:
+            with open(self.history_file, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                return data if isinstance(data, list) else []
+        except (json.JSONDecodeError, OSError):
+            return []
 
     def _write_history(self, history):
         """Write history to file"""
-        with open(self.history_file, 'w') as f:
+        parent_dir = os.path.dirname(self.history_file)
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
+        with open(self.history_file, 'w', encoding='utf-8') as f:
             json.dump(history, f, indent=2)
 
     def get_history(self, limit=None):
@@ -49,7 +60,7 @@ class HistoryManager:
         formatted_entries = []
         for entry in history:
             timestamp = datetime.fromisoformat(entry['timestamp']).strftime('%Y-%m-%d %H:%M:%S')
-            status_symbol = '✓' if entry['status'] == 'success' else '✗'
+            status_symbol = 'OK' if entry['status'] == 'success' else 'ERR'
             formatted_entries.append([
                 timestamp,
                 status_symbol,
@@ -114,10 +125,12 @@ class HistoryManager:
                 timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
                 backup_path = f'.mydb/history_backup_{timestamp}.json'
 
-            os.makedirs(os.path.dirname(backup_path), exist_ok=True)
+            parent_dir = os.path.dirname(backup_path)
+            if parent_dir:
+                os.makedirs(parent_dir, exist_ok=True)
             history = self._read_history()
             
-            with open(backup_path, 'w') as f:
+            with open(backup_path, 'w', encoding='utf-8') as f:
                 json.dump(history, f, indent=2)
 
             self.add_entry(

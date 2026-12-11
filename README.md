@@ -29,47 +29,46 @@ MyDB is a powerful database management tool that provides Git-like branching fun
 
 ## Prerequisites
 
-- Python 3.7+
-- MySQL Server 5.7+ or 8.0+
+- Python 3.8+ (tested on Python 3.13)
+- MySQL Server 5.7+ or 8.0+ *(optional — MyDB defaults to local SQLite so you can run everything without a MySQL server)*
 - pip (Python package manager)
 
 ## Installation
 
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/mydb-cli.git
-cd mydb-cli
-```
+1. Open the `mydb` folder in VS Code and open a terminal (`Ctrl+`` `).
 
-2. Create and activate a virtual environment (recommended):
-```bash
+2. Create and activate a virtual environment:
+```powershell
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 ```
 
-3. Install the package in development mode:
-```bash
+3. Install the package in editable mode:
+```powershell
 pip install -e .
 ```
-   _Note: `requirements.txt` is a frozen list of dependencies generated from `setup.py` and can be used for specific deployment scenarios if needed, but direct installation via `setup.py` (using `pip install -e .`) is the primary method for setting up the development environment._
 
 ## Getting Started
 
-1. Initialize your database configuration:
-```bash
+1. Check status (this initializes `.mydb/config.json` in local SQLite mode automatically):
+```powershell
 mydb-cli status
 ```
-This will create a default configuration file at `.mydb/config.json`.
 
-2. Update the configuration file with your MySQL credentials:
+2. *(Optional)* Switch to a MySQL server anytime:
+```powershell
+mydb-cli setup-mysql
+```
+Or update `.mydb/config.json` with `"engine": "mysql"` and your MySQL credentials:
 ```json
 {
+    "engine": "mysql",
     "connection": {
         "user": "your_username",
         "password": "your_password",
         "host": "localhost",
         "port": 3306,
-        "database": "your_database",
+        "database": "mydb",
         "auth_plugin": "mysql_native_password"
     }
 }
